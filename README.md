@@ -7,9 +7,9 @@ FinSimp is a financial web app for personal and small business use scenarios. Th
 
 This app was hand-sliced, diced, and served from the [W3CSS](https://www.w3schools.com) Analytics template using PHP 8.1 and MariaDB 10 server side. [ChartJS](https://chartjs.org) renders the charts. The financial.sql file is complete but does not include example data. 
 
-PHP SQL coding needs fine-tuning against injection vulnerability before production environments.
+PHP/SQL coding uses prepared statements and validation where needed. HOWEVER, PHP AND SQL CODE SHOULD BE REVIEWED TO PROTECT AGAINST SQL INJECTION/VULNERABILITY BEFORE PRODUCTION ENVIRONMENTS TO BE CERTAIN THIS WORKS FOR YOUR ENVIRONMENT.
 
-This is a fully functioning web app but also a work in progress. Improvements such as new features, cleaner code, and better file/dir organization will follow...
+This is a fully functioning web app but also a work in progress. Use at your own risk.
 
 ## Features
 
@@ -18,14 +18,6 @@ This is a fully functioning web app but also a work in progress. Improvements su
 * Each budget is tracked against the associated expense account
 * Users can register and log in to access their separate account
 * Financial ratios and cell displays provide a quick overview of financial health
-
-Future features
-* More detailed bar charts
-* Financial portfolio section and pie chart
-* Summary sheets - balance sheet, cash flows, etc
-* Month and Year picker 
-
-Any number of Accounts can be created. When creating a new Account, select the appropriate category (i.e., Asset, Liability, Income, Expense, Equity).
 
 ## Requirements - May or may not work on earlier versions of apps
 * Apache or Nginx

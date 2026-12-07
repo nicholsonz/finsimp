@@ -14,7 +14,7 @@ $ip_hash = hash('sha256', $ip);
 $_SESSION["resetpasswd"] = $ip_hash . $key;
 
 
-# Create session for account selections
+# Create session for account selection
 $_SESSION['basic'] = bin2hex(random_bytes(32));
 
 

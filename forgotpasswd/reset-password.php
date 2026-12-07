@@ -1,6 +1,6 @@
 <?php
 
-include('./config.php');
+include('../config.php');
 
 if (!isset($_GET["key"]) && !isset($_GET["action"]) && ($_GET["action"] !== "reset")) {
 	header("location: ../login.php");
@@ -11,7 +11,7 @@ if (isset($_GET["key"]) && isset($_GET["action"]) && ($_GET["action"] == "reset"
 		$error = "";
     $key = htmlspecialchars($_GET["key"]);
     $curDate = date("Y-m-d H:i:s");
-    $stmt = mysqli_prepare($con, 'SELECT * FROM passwdrst WHERE `key` = ?');
+    $stmt = mysqli_prepare($link, 'SELECT * FROM passwdrst WHERE `key` = ?');
 			mysqli_stmt_bind_param($stmt, "i", $key);
     $stmt->execute();
 		$result = $stmt->get_result();
@@ -30,9 +30,9 @@ if (isset($_GET["key"]) && isset($_GET["action"]) && ($_GET["action"] == "reset"
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $error = "";
-		$email = mysqli_real_escape_string($con, $_POST["email"]);
-    $pass1 = mysqli_real_escape_string($con, $_POST["pass1"]);
-    $pass2 = mysqli_real_escape_string($con, $_POST["pass2"]);
+		$email = mysqli_real_escape_string($link, $_POST["email"]);
+    $pass1 = mysqli_real_escape_string($link, $_POST["pass1"]);
+    $pass2 = mysqli_real_escape_string($link, $_POST["pass2"]);
     $curDate = date("Y-m-d H:i:s");
 		if(empty(trim($_POST["pass1"]))){
         $password_err = "Please enter a password.";
@@ -46,16 +46,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 						error_log('Finsimp - Password mismatch attempt!');
 			  } else {
 					$pass1 = password_hash($pass1, PASSWORD_DEFAULT);
-					$testqry = mysqli_prepare($con, "SELECT * FROM passwdrst WHERE `email`=?");
+					$testqry = mysqli_prepare($link, "SELECT * FROM passwdrst WHERE `email`=?");
 						mysqli_stmt_bind_param($testqry, "s", $email);
 					$testqry->execute();
 					$result = $testqry->get_result();
 					$row = mysqli_num_rows($result);
 					if($row > 0){
-					  $updt_usr = mysqli_prepare($con, "UPDATE users SET `password`= ? WHERE `email`= ?");
+					  $updt_usr = mysqli_prepare($link, "UPDATE users SET `password`= ? WHERE `email`= ?");
 							mysqli_stmt_bind_param($updt_usr, 'ss', $pass1, $email);
 							mysqli_stmt_execute($updt_usr);
-						$del_pwrst =  mysqli_prepare($con, "DELETE FROM passwdrst WHERE `email` = ?");
+						$del_pwrst =  mysqli_prepare($link, "DELETE FROM passwdrst WHERE `email` = ?");
 							mysqli_stmt_bind_param($del_pwrst, 's', $email);
 							mysqli_stmt_execute($del_pwrst);
 			      $success = 'Congratulations! Your password has been updated successfully. <a href="https://example.net/login.php">Click here</a> to Login.';

@@ -1,4 +1,7 @@
 <?php
+
+session_start();
+
 //Import PHPMailer classes into the global namespace
 //These must be at the top of your script, not inside a function
 use PHPMailer\PHPMailer\PHPMailer;
@@ -12,14 +15,16 @@ include './assets/phpmailer/Exception.php';
 
 // Include config file
 require_once "config.php";
+
+
 // Prevent page from being accessed directly
-if(!isset($_GET['reg'])){
+if(!isset($_GET['basic']) && !isset($_GET['standard']) && !isset($_GET['professional'])){
     header("location: index.html");
     exit;
 }
 // Define variables and initialize with empty values
 $username = $email = $password = $confirm_password = $account = "";
-$username_err = $email_err = $password_err = $confirm_password_err = "";
+$username_err = $email_err = $password_err = $confirm_password_err = $account_err = "";
 
 function test_input($data) {
     $data = trim($data);
@@ -27,6 +32,7 @@ function test_input($data) {
     $data = htmlspecialchars($data);
     return $data;
   }
+// Prevent direct access without POST method
 
 // Processing form data when form is submitted
 if($_SERVER["REQUEST_METHOD"] == "POST"){
@@ -78,6 +84,21 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
         }
       }
 
+    // Check if password is empty and validate
+    // Regex pattern explanation:
+    // ^                         : Start of string
+    // (?=.*[A-Z])               : At least one uppercase letter
+    // (?=.*[a-z])               : At least one lowercase letter
+    // (?=.*\d)                  : At least one digit
+    // (?=.*[!@#$%])             : At least one special character from !@#$%
+    // .{8,}                     : Minimum length of 8 characters
+    // $                         : End of string
+
+    // /^(?=.*\d)(?=.*[A-Za-z])[0-9A-Za-z!@#$%]{8,12}$/
+    
+    // More restrictive - must include at least one special character
+    // /^(?=.*\d)(?=.*[A-Za-z])(?=.*[!@#$%])[0-9A-Za-z!@#$%]{8,32}$/
+    
     // Validate password
     if(empty(trim($_POST["password"]))){
         $password_err = "Please enter a password.";
@@ -96,25 +117,20 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
             $confirm_password_err = "Password did not match.";
         }
     }
-    // Hash 
-    $basic = hash('sha256', "0e35f6e9742e074dfd62e874de3c242c6d9b64c21bf9afbaf3d11f05579b4495" . date("jnY"));
-    $standard = hash('sha256', "ef6691545d2c5523efed00424407cb261aeb0037d165ca5792f7f8bac3381362" . date("jnY"));
-    $prof = hash('sha256', "19c73a5cdf346d967e544a2838600bcc16a9fd39a52a4ba39f7351fcc6a65d4e" . date("jnY"));
+
     // Assign user account by sha256sum hash algorithams (not fully implemented)
-    if(empty(trim($_POST["reg"]))){
-        $account = "Basic";
-    }elseif(trim($_POST["reg"] == $prof)){
-        $account = "Professional";
-    }elseif(trim($_POST["reg"] == $standard)){
-        $account = "Standard";
-    }elseif(trim($_POST["reg"] == $basic)){
+    if(isset($_GET['professional']) && ($_GET['professional']) == ($_SESSION['professional'])){
+        $account = 'Professional';
+    }elseif(isset($_GET['standard']) && ($_GET['standard']) == ($_SESSION['standard'])){
+        $account = 'Standard';
+    }elseif(isset($_GET['basic']) && ($_GET['basic']) == ($_SESSION['basic'])){
         $account = "Basic";
     }else{
-        $account = "Basic";
+        $account_err="No account selected!";
        }
 
     // Check input errors before inserting in database
-    if(empty($username_err) && empty($email_err) && empty($password_err) && empty($confirm_password_err)){
+    if(empty($username_err) && empty($email_err) && empty($password_err) && empty($confirm_password_err) && empty($account_err)){
 
         // Prepare an insert statement
         $sql = "INSERT INTO users (username, email, password, activate, account) VALUES (?, ?, ?, ?, ?)";
@@ -141,7 +157,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                   $mail->isSMTP();                                            //Send using SMTP
                   $mail->Host       = 'localhost';                     //Set the SMTP server to send through
                   // $mail->SMTPAuth   = true;                                   //Enable SMTP authentication
-                  // $mail->Username   = 'user@example.net';                     //SMTP username
+                  // $mail->Username   = 'admin@example.net';                     //SMTP username
                   // $mail->Password   = '';                               //SMTP password
                   // $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;            //Enable implicit TLS encryption
                   // $mail->Port       = 465;                                    //TCP port to connect to; use 587 if you have set `SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS`
@@ -149,8 +165,8 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                   $mail->Port       = 25;
 
                   //Recipients
-                  $mail->setFrom('info@example.com', 'FinSimp');
-                  $mail->addAddress('user@example.com');     //Add a recipient
+                  $mail->setFrom('info@example.net', 'FinSimp');
+                  $mail->addAddress('admin@example.net');     //Add a recipient
                   // $mail->addReplyTo('info@example.com', 'Information');
                   // $mail->addCC('cc@example.com');
                   // $mail->addBCC('bcc@example.com');
@@ -172,18 +188,18 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
               }
                 // // Redirect to login page
                 // header("location: login.php");
-                // $to = "user@example.net";
+                // $to = "admin@example.net";
                 // $subject = "New FinSimp Registration";
                 // $txt = "$param_username - $param_email Successfully registered for a $param_account account at FinSimp!";
-                // $headers = "From: user@example.net";
+                // $headers = "From: admin@example.net";
                 //
                 // mail($to,$subject,$txt,$headers);
 
                 // // Mail user account activation link to new user - Potentially unsafe useage - Need to setup PHPMailer for sending email verifications
-                // $from    = 'user@example.net';
+                // $from    = 'admin@example.net';
                 // $subject = 'Account Activation Required';
                 // $headers = 'From: ' . $from . "\r\n" . 'Reply-To: ' . $from . "\r\n" . 'X-Mailer: PHP/' . "\r\n" . 'MIME-Version: 1.0' . "\r\n" . 'Content-Type: text/html; charset=UTF-8' . "\r\n";
-                // $activate_link = 'https://10.10.10.11/fin/action/activate.php?email=' . $_POST['email'] . '&code=' . $param_activate;
+                // $activate_link = 'https://example.net/fin/action/activate.php?email=' . $_POST['email'] . '&code=' . $param_activate;
                 // $message = '<p>Please click the following link to activate your account: <a href="' . $activate_link . '">' . $activate_link . '</a></p>';
                 // mail($_POST['email'], $subject, $message, $headers);
                 // echo 'Please check your email to activate your account!';
@@ -215,7 +231,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 </head>
 <body>
     <div class="col-3 login border round-large border-cyan blue-faded padding">
-      <a  href="https://example.com"><img src="./images/fs-logo.png" class="top-radius fslogo"></a>
+      <a  href="./login.php"><img src="./images/fs-logo.png" class="top-radius fslogo"></a>
       <hr><br />
             <?php
 
@@ -234,7 +250,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 
          <div class="container padding">
             <form action="<?php htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="POST">
-            <input type="hidden" id="reg" name="reg" class="form-control round-large" value="<?= $_GET['reg']; ?>">
+            <!-- <input type="hidden" id="reg" name="reg" class="form-control round-large" value=""> -->
                 <label class="border-radius-left" for="username"><i class="fas fa-user"></i></label>
                     <input type="text" id="username" name="username" class="form-control border-radius-right" autocomplete="username" placeholder="Username" required>
                 <label class="border-radius-left" for="email"><i class="fas fa-envelope"></i></label>

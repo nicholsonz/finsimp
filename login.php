@@ -144,7 +144,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
 </head>
 <body>
     <div class="col-3 login border round-large border-cyan blue-faded padding">
-      <a  href="https://Finsimp.com"><img src="./images/fs-logo.png" class="top-radius fslogo"></a>
+      <a  href="https://example.met"><img src="./images/fs-logo.png" class="top-radius fslogo"></a>
         <hr><br />
         <?php
         if(!empty($login_err)){

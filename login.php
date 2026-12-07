@@ -13,6 +13,11 @@ $ip_hash = hash('sha256', $ip);
 // Create random session id for resetpassword
 $_SESSION["resetpasswd"] = $ip_hash . $key;
 
+
+# Create session for account selections
+$_SESSION['basic'] = bin2hex(random_bytes(32));
+
+
 // Check if the user is already logged in, if yes then redirect him to Overview page
 if(isset($_SESSION["loggedin"]) && $_SESSION["loggedin"] === true){
     header("location: overview.php");
@@ -163,7 +168,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST"){
                     <input type="password" name="password" class="form-control border-radius-right" placeholder="Password" autocomplete="current-password" id="password" required />
                     <input type="submit" class="btn w3-padding margin border border-radius-right border-radius-left border-teal hover-light-blue" value="Login" />
                 <div class="signup">
-                    <p>Don't have an account? <a href="./index.php#pricing"> Sign Up</a></p>
+                    <p>Don't have an account? <a href="./registr.php?basic=<?php echo htmlspecialchars($_SESSION['basic']); ?>"> Sign Up</a></p>
                     <p><a href="./forgotpasswd/index.php">Forgot Password</a></p>
                 </div>
             </form>
